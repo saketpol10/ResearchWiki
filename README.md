@@ -1,4 +1,4 @@
-# Research Agent
+# ResearchWiki
 
 A multi-agent research system that takes any topic, breaks it into focused sub-questions, researches them in parallel via web search, synthesizes a structured Markdown report, and scores the output using an LLM-as-judge evaluation step.
 
