@@ -31,6 +31,22 @@ Return JSON:
 async def research(
     client: AsyncOpenAI, sub_q: SubQuestion, model: str
 ) -> ResearchFinding:
+    """Research one sub-question. A failure here never aborts the whole run:
+    it comes back as a zero-confidence finding the synthesizer can discount."""
+    try:
+        return await _research(client, sub_q, model)
+    except Exception as exc:
+        return ResearchFinding(
+            sub_question=sub_q.question,
+            key_insights=[f"Research failed for this sub-question ({type(exc).__name__})."],
+            sources=[],
+            confidence=0.0,
+        )
+
+
+async def _research(
+    client: AsyncOpenAI, sub_q: SubQuestion, model: str
+) -> ResearchFinding:
     results = await search_web(sub_q.question, max_results=6)
     if not results:
         return ResearchFinding(
@@ -48,7 +64,7 @@ async def research(
     used_urls = []
     for url, content in zip(urls, contents):
         if content:
-            source_blocks.append(f"URL: {url}\n{content[:2500]}")
+            source_blocks.append(f"URL: {url}\n{content[:1500]}")
             used_urls.append(url)
 
     # Fall back to snippets if extraction failed
@@ -64,6 +80,7 @@ async def research(
 
     response = await client.chat.completions.create(
         model=model,
+        reasoning_effort="low",  # reasoning tokens count against Groq's per-minute token limit
         messages=[
             {"role": "system", "content": _SYSTEM},
             {

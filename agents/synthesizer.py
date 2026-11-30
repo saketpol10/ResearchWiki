@@ -49,6 +49,7 @@ async def synthesize(
     report = ""
     stream = await client.chat.completions.create(
         model=model,
+        reasoning_effort="low",  # reasoning tokens count against Groq's per-minute token limit
         messages=[
             {"role": "system", "content": _SYSTEM},
             {

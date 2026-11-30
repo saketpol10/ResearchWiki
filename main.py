@@ -16,17 +16,21 @@ from models.schemas import ResearchReport
 load_dotenv()
 
 console = Console()
-MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+# The five parallel researchers use a smaller model: each Groq model has its own
+# per-minute token quota, so splitting the work avoids rate-limit stalls.
+RESEARCH_MODEL = os.getenv("GROQ_RESEARCH_MODEL", "openai/gpt-oss-20b")
 
 
 async def run(topic: str) -> ResearchReport:
     client = AsyncOpenAI(
         api_key=os.environ["GROQ_API_KEY"],
         base_url="https://api.groq.com/openai/v1",
+        max_retries=4,  # backs off on rate limits (429) instead of failing the run
     )
 
     console.print(Panel(f"[bold cyan]{topic}[/bold cyan]", title="Research Agent", padding=(1, 4)))
-    console.print(f"[dim]Model: {MODEL}[/dim]\n")
+    console.print(f"[dim]Models: {MODEL} (planner, writer, judge), {RESEARCH_MODEL} (researchers)[/dim]\n")
 
     # --- Plan ---
     console.print("[bold yellow]Step 1/4 — Planning[/bold yellow]")
@@ -40,7 +44,7 @@ async def run(topic: str) -> ResearchReport:
     console.print(f"\n[bold yellow]Step 2/4 — Researching in parallel[/bold yellow]")
     t1 = time.perf_counter()
     findings = list(
-        await asyncio.gather(*[research(client, sq, MODEL) for sq in sub_questions])
+        await asyncio.gather(*[research(client, sq, RESEARCH_MODEL) for sq in sub_questions])
     )
     elapsed = time.perf_counter() - t1
     console.print(f"[green]✓ {len(findings)} findings ({elapsed:.1f}s)[/green]")
