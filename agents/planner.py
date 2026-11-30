@@ -25,6 +25,7 @@ Return JSON:
 async def plan(client: AsyncOpenAI, topic: str, model: str) -> list[SubQuestion]:
     response = await client.chat.completions.create(
         model=model,
+        reasoning_effort="low",  # reasoning tokens count against Groq's per-minute token limit
         messages=[
             {"role": "system", "content": _SYSTEM},
             {"role": "user", "content": _USER.format(topic=topic)},
