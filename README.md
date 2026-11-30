@@ -2,7 +2,7 @@
 
 A multi-agent research system that takes any topic, breaks it into focused sub-questions, researches them in parallel via web search, synthesizes a structured Markdown report, and scores the output using an LLM-as-judge evaluation step.
 
-Built with Groq (Llama 3.3 70B), async Python, and Pydantic.
+Built with Groq (GPT-OSS 120B), async Python, and Pydantic.
 
 ## Architecture
 
@@ -51,7 +51,7 @@ Output streams to terminal and is saved as `<topic_slug>.md` with an appended qu
 ## Sample output
 
 ```
-Model: llama-3.3-70b-versatile
+Model: openai/gpt-oss-120b
 
 Step 1/4 — Planning
 5 sub-questions (1.0s)
@@ -105,7 +105,7 @@ Total: 8.9s
 
 | Component          | Tool                          |
 |--------------------|-------------------------------|
-| LLM                | Groq API (Llama 3.3 70B)      |
+| LLM                | Groq API (GPT-OSS 120B)      |
 | Web search         | DuckDuckGo (`ddgs`)           |
 | Content extraction | trafilatura                   |
 | Data validation    | Pydantic v2                   |
